@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembar Kerja Calistung - Menghitung Buah</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+
+        /* Container utama mirip selembar kertas kertas */
+        .worksheet-container {
+            background-color: white;
+            border: 2px solid #ddd;
+            width: 100%;
+            max-width: 500px;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding-bottom: 80px; /* Space untuk tombol di bawah */
+        }
+
+        /* Header Kuning Persis Seperti Contoh Foto */
+        .yellow-header {
+            background-color: #fff200;
+            text-align: center;
+            padding: 20px 10px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .page-indicator {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .rows-list {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Layout Baris: Kotak Benda (Kiri) & Kotak Isi Angka (Kanan) */
+        .game-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        /* Kotak Besar Tempat Buah */
+        .item-box {
+            border: 3px solid #000000;
+            border-radius: 18px;
+            background-color: #ffffff;
+            flex: 1;
+            height: 140px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            font-size: 38px; /* Ukuran emoji buah */
+            user-select: none;
+            max-width: 320px;
+        }
+
+        /* Kotak Input Angka Kanan */
+        .input-box-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-input {
+            border: 3px solid #000000;
+            border-radius: 18px;
+            width: 85px;
+            height: 85px;
+            font-size: 36px;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+            color: #333;
+        }
+
+        /* Hilangkan panah spinner bawaan browser di input number */
+        .answer-input::-webkit-outer-spin-button,
+        .answer-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .answer-input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Status warna boks pas diperiksa */
+        .answer-input.correct-border {
+            border-color: #22c55e !important;
+            background-color: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .answer-input.wrong-border {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* Penanda Centang / Silang Kecil di Atas Input */
+        .badge {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            font-size: 24px;
+        }
+
+        /* Tombol Aksi di Bawah Lembar Kerja */
+        .action-area {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .btn-action {
+            width: 100%;
+            max-width: 250px;
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #16a34a;
+            transition: all 0.1s;
+        }
+
+        .btn-action:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #16a34a;
+        }
+
+        .btn-next-page {
+            background-color: #3b82f6;
+            box-shadow: 0 4px 0 #2563eb;
+        }
+
+        /* Layar Ketika Selesai Semua */
+        .win-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .win-screen h2 {
+            color: #22c55e;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="worksheet-container">
+    <!-- Konten Lembar Kerja Utama -->
+    <div id="sheet-content">
+        <div class="yellow-header">Menghitung Buah</div>
+        <div class="page-indicator" id="page-text">Halaman 1 dari 4</div>
+        
+        <div class="rows-list" id="questions-container">
+            <!-- Baris soal akan di-generate otomatis via JS di sini -->
+        </div>
+
+        <div class="action-area">
+            <button class="btn-action" id="action-btn" onclick="processAction()">Periksa Jawaban 🔎</button>
+        </div>
+    </div>
+
+    <!-- Layar Tamat -->
+    <div id="win-content" class="win-screen">
+        <div class="yellow-header">Selesai! 🎉</div>
+        <div style="padding: 30px 10px;">
+            <h2>Hebat Banget! 🌟</h2>
+            <p style="font-size: 18px; color: #444;">Semua soal hitung benda sudah dijawab dengan benar!</p>
+            <div style="font-size: 80px; margin: 30px 0;">💯🏆🥇</div>
+            <button class="btn-action" style="background-color: #ec4899; box-shadow: 0 4px 0 #db2777;" onclick="resetGame()">Main Lagi 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data 10 Soal yang dibagi per halaman (maksimal 3 baris per halaman biar mirip foto)
+    const allQuestions = [
+        // Halaman 1 (Persis baris 1, 2, 3 di foto WhatsApp Image 2026-07-08 at 12.51.18_2.jpeg)
+        { id: 1, emoji: '🍎', count: 8 },
+        { id: 2, emoji: '🍊', count: 5 },
+        { id: 3, emoji: '🍉', count: 6 },
+        
+        // Halaman 2
+        { id: 4, emoji: '🍓', count: 4 },
+        { id: 5, emoji: '🍌', count: 9 },
+        { id: 6, emoji: '🍇', count: 3 },
+        
+        // Halaman 3
+        { id: 7, emoji: '🍍', count: 7 }, // Nanas
+        { id: 8, emoji: '🍒', count: 2 },
+        { id: 9, emoji: '🥭', count: 10 },
+        
+        // Halaman 4
+        { id: 10, emoji: '🥑', count: 1 }
+    ];
+
+    let currentPage = 0;
+    const questionsPerPage = 3;
+    let isChecked = false; // Status apakah halaman ini sedang diperiksa jawaban atau tidak
+
+    const questionsContainer = document.getElementById('questions-container');
+    const pageText = document.getElementById('page-text');
+    const actionBtn = document.getElementById('action-btn');
+    const sheetContent = document.getElementById('sheet-content');
+    const winContent = document.getElementById('win-content');
+
+    function renderPage() {
+        questionsContainer.innerHTML = '';
+        isChecked = false;
+        actionBtn.textContent = "Periksa Jawaban 🔎";
+        actionBtn.className = "btn-action";
+
+        const startIdx = currentPage * questionsPerPage;
+        const endIdx = Math.min(startIdx + questionsPerPage, allQuestions.length);
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+
+        pageText.textContent = `Halaman ${currentPage + 1} dari ${totalPages}`;
+
+        for (let i = startIdx; i < endIdx; i++) {
+            const q = allQuestions[i];
+
+            // Bikin bungkus baris
+            const row = document.createElement('div');
+            row.className = 'game-row';
+
+            // Bikin kotak buah (kiri)
+            const itemBox = document.createElement('div');
+            itemBox.className = 'item-box';
+            
+            // Susun emoji buah sebanyak jumlah target
+            let emojis = '';
+            for (let c = 0; c < q.count; c++) {
+                emojis += q.emoji;
+            }
+            itemBox.textContent = emojis;
+
+            // Bikin boks input angka (kanan)
+            const inputWrapper = document.createElement('div');
+            inputWrapper.className = 'input-box-wrapper';
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.inputMode = 'numeric'; // Biar di HP langsung muncul keyboard angka
+            input.pattern = '[0-9]*';
+            input.className = 'answer-input';
+            input.dataset.correct = q.count; // Simpan kunci jawaban di data atribut
+            input.id = `input-${q.id}`;
+
+            // Bikin tempat badge centang/silang
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.id = `badge-${q.id}`;
+
+            inputWrapper.appendChild(input);
+            inputWrapper.appendChild(badge);
+            
+            row.appendChild(itemBox);
+            row.appendChild(inputWrapper);
+
+            questionsContainer.appendChild(row);
+        }
+    }
+
+    function processAction() {
+        if (!isChecked) {
+            // Jika belum diperiksa, jalankan fungsi periksa jawaban
+            checkAnswers();
+        } else {
+            // Jika sudah diperiksa dan benar semua, lanjut ke halaman berikutnya
+            goToNextPage();
+        }
+    }
+
+    function checkAnswers() {
+        const startIdx = currentPage * questionsPerPage;
+        const endIdx = Math.min(startIdx + questionsPerPage, allQuestions.length);
+        let allCorrect = true;
+
+        for (let i = startIdx; i < endIdx; i++) {
+            const q = allQuestions[i];
+            const inputEl = document.getElementById(`input-${q.id}`);
+            const badgeEl = document.getElementById(`badge-${q.id}`);
+            const userAnswer = parseInt(inputEl.value);
+
+            if (userAnswer === q.count) {
+                // Jawaban Benar
+                inputEl.className = "answer-input correct-border";
+                badgeEl.textContent = "✅";
+                inputEl.disabled = true; // Kunci input biar ga diubah
+            } else {
+                // Jawaban Salah / Kosong
+                inputEl.className = "answer-input wrong-border";
+                badgeEl.textContent = "❌";
+                allCorrect = false;
+            }
+        }
+
+        if (allCorrect) {
+            isChecked = true;
+            const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+            if (currentPage + 1 < totalPages) {
+                actionBtn.textContent = "Halaman Selanjutnya ➡️";
+                actionBtn.className = "btn-action btn-next-page";
+            } else {
+                actionBtn.textContent = "Lihat Nilai Akhir 🏆";
+                actionBtn.className = "btn-action";
+            }
+        } else {
+            // Jika ada yang salah, biarkan anak membetulkan jawabannya dulu
+            alert("Ada yang masih keliru nih, yuk coba dihitung ulang lagi! 💪");
+        }
+    }
+
+    function goToNextPage() {
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+        currentPage++;
+
+        if (currentPage < totalPages) {
+            renderPage();
+        } else {
+            // Tamat
+            sheetContent.style.display = 'none';
+            winContent.style.display = 'block';
+        }
+    }
+
+    function resetGame() {
+        currentPage = 0;
+        sheetContent.style.display = 'block';
+        winContent.style.display = 'none';
+        renderPage();
+    }
+
+    // Jalankan game pertama kali
+    renderPage();
+</script>
+
+</body>
+</html>
